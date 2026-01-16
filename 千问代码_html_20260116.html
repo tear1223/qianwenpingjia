@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI美容好评生成器</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        
+        .content-display {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: #333333;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+        
+        .copy-btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 12px 24px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .copy-btn:hover {
+            background-color: #0056b3;
+        }
+        
+        .status-message {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #28a745;
+            height: 20px;
+        }
+        
+        .qr-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .qr-placeholder {
+            width: 180px;
+            height: 180px;
+            margin: 15px auto;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+            font-size: 14px;
+            position: relative;
+        }
+        
+        .qr-text {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+        
+        .qr-instruction {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .fixed-url {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #888;
+            word-break: break-all;
+        }
+        
+        @media print {
+            body {
+                display: block;
+                padding: 20px;
+            }
+            
+            .container {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+            
+            .qr-placeholder {
+                -webkit-print-color-adjust: exact;
+                color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI美容服务好评内容</h1>
+        <div class="content-display" id="contentDisplay">
+            正在生成AI好评内容...
+        </div>
+        <button class="copy-btn" id="copyBtn">一键复制好评内容</button>
+        <div class="status-message" id="statusMessage"></div>
+        
+        <div class="qr-section">
+            <p>扫码获取专属好评内容</p>
+            <div class="qr-placeholder">
+                <div class="qr-text">[二维码]</div>
+            </div>
+            <p class="qr-instruction">使用手机扫描上方二维码</p>
+            <p class="fixed-url">固定链接: http://your-domain.com/beauty-review.html</p>
+        </div>
+    </div>
+
+    <script>
+        // AI好评生成器 - 各种美容相关的词汇库
+        const beautyServices = [
+            "面部护理", "深层清洁", "补水保湿", "美白淡斑", "抗衰老护理", 
+            "眼部护理", "颈部护理", "肩颈按摩", "精油SPA", "面部提升"
+        ];
+        
+        const adjectives = [
+            "专业", "细致", "温柔", "贴心", "周到", "娴熟", "熟练", 
+            "精湛", "熟练", "精准", "细心", "耐心", "热情", "友善"
+        ];
+        
+        const environments = [
+            "环境优雅", "环境舒适", "环境温馨", "环境高端", "环境整洁", 
+            "环境雅致", "环境安静", "环境放松", "环境清新", "环境时尚"
+        ];
+        
+        const feelings = [
+            "身心放松", "心情愉悦", "焕然一新", "神清气爽", "容光焕发", 
+            "精神饱满", "舒适惬意", "倍感轻松", "充满活力", "容颜焕发"
+        ];
+        
+        const staffAdjectives = [
+            "技术精湛", "服务周到", "态度亲切", "专业认真", "经验丰富", 
+            "手法娴熟", "细致入微", "热情主动", "耐心专业", "温文尔雅"
+        ];
+        
+        const results = [
+            "肌肤水润光滑", "肤色明显提亮", "细纹有所减少", "肌肤弹性增强", 
+            "整个人都年轻了", "效果非常显著", "皮肤状态极佳", "焕发光彩", 
+            "轮廓更加立体", "肌肤恢复活力"
+        ];
+        
+        const recommendations = [
+            "强烈推荐", "值得信赖", "物超所值", "绝佳体验", "完美选择", 
+            "值得尝试", "必去之地", "首选店铺", "理想之选", "优质服务"
+        ];
+        
+        const phrases = [
+            "美容师的专业度令人印象深刻", 
+            "服务流程非常规范", 
+            "产品质量上乘", 
+            "使用的产品天然温和", 
+            "设备先进", 
+            "注重客户隐私", 
+            "服务时间安排灵活", 
+            "价格透明公道", 
+            "会根据个人情况定制方案", 
+            "服务前后都有专业建议"
+        ];
+        
+        // 生成AI好评内容
+        function generateAIBeautyReview() {
+            // 随机选择元素
+            const service = beautyServices[Math.floor(Math.random() * beautyServices.length)];
+            const adjective = adjectives[Math.floor(Math.random() * adjectives.length)];
+            const environment = environments[Math.floor(Math.random() * environments.length)];
+            const feeling = feelings[Math.floor(Math.random() * feelings.length)];
+            const staffAdjective = staffAdjectives[Math.floor(Math.random() * staffAdjectives.length)];
+            const result = results[Math.floor(Math.random() * results.length)];
+            const recommendation = recommendations[Math.floor(Math.random() * recommendations.length)];
+            const phrase = phrases[Math.floor(Math.random() * phrases.length)];
+            
+            // 构建句子的多种模式
+            const patterns = [
+                `这次体验${service}真是太棒了！${environment}，${staffAdjective}，让我${feeling}。${phrase}，${result}。${recommendation}！`,
+                `${environment}，${staffAdjective}，体验了${service}后${feeling}。${result}，${recommendation}！`,
+                `${staffAdjective}的美容师为我提供了${service}服务，${environment}，让我${feeling}。${phrase}，${result}，${recommendation}！`,
+                `在这家店${service}的体验非常满意，${environment}，${staffAdjective}，${feeling}。${result}，${recommendation}！`,
+                `${service}的效果让我惊喜，${environment}，${staffAdjective}，${feeling}。${phrase}，${result}，${recommendation}！`
+            ];
+            
+            // 随机选择一种模式
+            const pattern = patterns[Math.floor(Math.random() * patterns.length)];
+            
+            // 替换模式中的占位符
+            let review = pattern.replace("${service}", service)
+                               .replace("${adjective}", adjective)
+                               .replace("${environment}", environment)
+                               .replace("${feeling}", feeling)
+                               .replace("${staffAdjective}", staffAdjective)
+                               .replace("${result}", result)
+                               .replace("${recommendation}", recommendation)
+                               .replace("${phrase}", phrase);
+            
+            // 确保长度在120字左右
+            while (review.length > 130) {
+                // 移除一些描述词使内容变短
+                review = review.replace(/专业|细致|温柔|贴心|周到/g, '');
+                if (review.length > 130) {
+                    review = review.substring(0, 130) + '...';
+                }
+            }
+            
+            // 如果太短则增加内容
+            while (review.length < 100 && patterns.length > 0) {
+                const additionalPattern = patterns[Math.floor(Math.random() * patterns.length)];
+                const additionalReview = additionalPattern.replace("${service}", service)
+                                                         .replace("${adjective}", adjective)
+                                                         .replace("${environment}", environment)
+                                                         .replace("${feeling}", feeling)
+                                                         .replace("${staffAdjective}", staffAdjective)
+                                                         .replace("${result}", result)
+                                                         .replace("${recommendation}", recommendation)
+                                                         .replace("${phrase}", phrase);
+                review += " " + additionalReview;
+                if (review.length > 120) {
+                    review = review.substring(0, 120) + '...';
+                    break;
+                }
+            }
+            
+            return review;
+        }
+        
+        // 获取DOM元素
+        const contentDisplay = document.getElementById('contentDisplay');
+        const copyBtn = document.getElementById('copyBtn');
+        const statusMessage = document.getElementById('statusMessage');
+        
+        // 显示AI生成的好评内容
+        function displayReview() {
+            const reviewContent = generateAIBeautyReview();
+            contentDisplay.textContent = reviewContent;
+        }
+        
+        // 复制功能
+        copyBtn.addEventListener('click', async () => {
+            const contentToCopy = contentDisplay.textContent;
+            
+            try {
+                await navigator.clipboard.writeText(contentToCopy);
+                statusMessage.textContent = '好评内容已成功复制到剪贴板！';
+                
+                // 清除状态消息
+                setTimeout(() => {
+                    statusMessage.textContent = '';
+                }, 3000);
+            } catch (err) {
+                console.error('复制失败:', err);
+                statusMessage.textContent = '复制失败，请手动选择文本进行复制。';
+                
+                setTimeout(() => {
+                    statusMessage.textContent = '';
+                }, 3000);
+            }
+        });
+        
+        // 页面加载完成后显示好评内容
+        window.onload = function() {
+            displayReview();
+        };
+        
+        // 添加键盘事件监听，按F5重新生成内容
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'F5') {
+                event.preventDefault();
+                displayReview();
+            }
+        });
+    </script>
+</body>
+</html>
